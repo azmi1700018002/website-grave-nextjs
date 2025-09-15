@@ -12,11 +12,14 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Explicit theme overrides via attribute on <html> */
+html[data-theme="light"] {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+html[data-theme="dark"] {
+  --background: #0a0a0a;
+  --foreground: #ededed;
 }
 
 body {
@@ -24,3 +27,57 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Simple modern animations */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+  100% { transform: translateY(0px); }
+}
+.animate-fade-up { animation: fade-up 600ms ease-out both; }
+.animate-float { animation: float 4s ease-in-out infinite; }
+.glass {
+  background: color-mix(in oklch, var(--color-background), transparent 20%);
+  border: 1px solid color-mix(in oklch, var(--color-foreground), transparent 85%);
+  backdrop-filter: blur(8px);
+}
+
+/* Landing enhancements */
+@keyframes blob {
+  0% { transform: translate(0,0) scale(1); }
+  33% { transform: translate(20px,-10px) scale(1.05); }
+  66% { transform: translate(-10px,10px) scale(0.95); }
+  100% { transform: translate(0,0) scale(1); }
+}
+.animate-blob { animation: blob 12s ease-in-out infinite; }
+.animate-blob.delay-2 { animation-delay: 2s; }
+.animate-blob.delay-4 { animation-delay: 4s; }
+
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in-up { animation: fade-in-up 700ms cubic-bezier(.2,.7,.1,1) both; }
+
+.bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, var(--foreground), transparent 92%) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, var(--foreground), transparent 92%) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.hover-card {
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.hover-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px color-mix(in oklch, var(--foreground), transparent 90%);
+}
+
+/* Scroll reveal */
+.reveal { opacity: 0; transform: translateY(12px); }
+.reveal.show { opacity: 1; transform: translateY(0); transition: opacity .6s ease, transform .6s ease; }

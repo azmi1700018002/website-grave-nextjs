@@ -1,16 +1,8 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
+import { cookies } from "next/headers";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { geistSans, geistMono } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -22,12 +14,36 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cookieStore = cookies();
+  const serverTheme = (cookieStore.get("theme")?.value as "light" | "dark" | undefined) || undefined;
+  const bodyClass = [geistSans.variable, geistMono.variable, "antialiased"]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html lang="en" {...(serverTheme ? { "data-theme": serverTheme } : {})}>
+      <head>
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`
+            (function(){
+              try {
+                if (!document.documentElement.hasAttribute('data-theme')) {
+                  var cookieMatch = document.cookie.match(/(?:^|; )theme=(light|dark)/);
+                  var cookieTheme = cookieMatch ? cookieMatch[1] : null;
+                  var saved = localStorage.getItem('theme');
+                  var system = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                  var theme = cookieTheme || ((saved === 'light' || saved === 'dark') ? saved : system);
+                  document.documentElement.setAttribute('data-theme', theme);
+                }
+              } catch (e) {}
+            })();
+          `}
+        </Script>
+      </head>
+      <body className={bodyClass}>
         {children}
+        <footer className="border-t border-foreground/10 py-6 text-center text-xs text-foreground/60">
+          © 2025 Azmi Badhi&#39;uz Zaman. All Rights Reserved.
+        </footer>
       </body>
     </html>
   );
